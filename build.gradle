@@ -1,0 +1,27 @@
+plugins { id 'java-library' }
+group='dev.xpotato.mc'
+version='0.1.0-dev'
+java.toolchain.languageVersion=JavaLanguageVersion.of(21)
+sourceSets {
+    contract {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+tasks.register('contractTest', JavaExec) {
+    dependsOn contractClasses
+    classpath=sourceSets.contract.runtimeClasspath
+    mainClass='dev.xpotato.mc.weather.GridTest'
+}
+check.dependsOn contractTest
+// NeoForge runs against Core's mapped classpath. Ship only the two production trees.
+tasks.register('weatherSources', Zip) {
+    from('src/main/java') { into 'java' }
+    from('src/runtime/java') { into 'java' }
+    from('src/runtime/resources') { into 'resources' }
+    archiveFileName="weather-${version}-sources.zip"
+    destinationDirectory=layout.buildDirectory.dir('distributions')
+    duplicatesStrategy=DuplicatesStrategy.FAIL
+    preserveFileTimestamps=false
+    reproducibleFileOrder=true
+}

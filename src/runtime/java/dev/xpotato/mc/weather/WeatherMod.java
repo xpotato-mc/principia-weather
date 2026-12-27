@@ -1,0 +1,45 @@
+package dev.xpotato.mc.weather;
+
+import dev.xpotato.mc.domain.Atmosphere;
+import java.util.Optional;
+import java.util.WeakHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.LevelEvent;
+
+@Mod("principia_weather")
+public final class WeatherMod {
+    private static final WeakHashMap<ServerLevel,WeatherGrid> grids=new WeakHashMap<>();
+
+    public WeatherMod() {
+        NeoForge.EVENT_BUS.addListener(WeatherMod::unload);
+    }
+
+    private static void unload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel level) grids.remove(level);
+    }
+
+    /** Regional outdoor estimate only. No shelter, roof, machinery or player effects. */
+    public static Optional<Atmosphere> sample(ServerLevel level, BlockPos pos) {
+        if (!level.getServer().isSameThread()) throw new IllegalStateException("Server thread required");
+        if (!Level.OVERWORLD.equals(level.dimension()) || !level.isInWorldBounds(pos)) return Optional.empty();
+        var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
+        if (chunk==null) return Optional.empty();
+        // Biome blending via Level#getBiome may touch a neighbouring chunk.
+        var biome=chunk.getNoiseBiome(pos.getX()>>2,pos.getY()>>2,pos.getZ()>>2).value();
+        var grid=grids.computeIfAbsent(level,l->new WeatherGrid(l.getSeed(),l.dimension().location().toString()));
+        long tick=level.getGameTime();
+        var wind=grid.sample(pos.getX(),pos.getZ(),tick);
+        int height=pos.getY()-level.getSeaLevel();
+        boolean wet=biome.hasPrecipitation();
+        boolean rain=wet && level.isRaining();
+        double day=Math.cos((level.getDayTime()%24000-6000)*Math.PI/12000);
+        double c=5+18*biome.getBaseTemperature()-.0065*height+3*day-(rain?2:0);
+        double rh=wet ? (rain?.90:.60)-.05*day : .25;
+        return Optional.of(new Atmosphere(tick,273.15+Math.clamp(c,-40.,50.),
+                wind.seaPa()*Math.exp(-height/8434.),rh,wind.east(),0,wind.south()));
+    }
+}
