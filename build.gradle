@@ -1,6 +1,6 @@
 plugins { id 'java-library' }
 group='dev.xpotato.mc'
-version='0.1.1-dev'
+version='0.1.2-dev'
 java.toolchain.languageVersion=JavaLanguageVersion.of(21)
 sourceSets {
     contract {
@@ -18,7 +18,12 @@ tasks.register('calendarTest', JavaExec) {
     classpath=sourceSets.contract.runtimeClasspath
     mainClass='dev.xpotato.mc.weather.CalendarTest'
 }
-check.dependsOn contractTest, calendarTest
+tasks.register('instrumentTest', JavaExec) {
+    dependsOn contractClasses
+    classpath=sourceSets.contract.runtimeClasspath
+    mainClass='dev.xpotato.mc.weather.InstrumentTest'
+}
+check.dependsOn contractTest, calendarTest, instrumentTest
 // NeoForge runs against Core's mapped classpath. Ship only the two production trees.
 tasks.register('weatherSources', Zip) {
     from('src/main/java') { into 'java' }

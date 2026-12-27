@@ -5,7 +5,11 @@ import java.util.Optional;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -14,7 +18,19 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 public final class WeatherMod {
     private static final WeakHashMap<ServerLevel,WeatherGrid> grids=new WeakHashMap<>();
 
-    public WeatherMod() {
+    public WeatherMod(IEventBus bus) {
+        var items = DeferredRegister.createItems("principia_weather");
+        var climate = items.register("thermo_hygrometer", () -> new InstrumentItem(InstrumentItem.Kind.THERMO_HYGROMETER));
+        var wind = items.register("anemometer", () -> new InstrumentItem(InstrumentItem.Kind.ANEMOMETER));
+        var calendar = items.register("calendar", () -> new InstrumentItem(InstrumentItem.Kind.CALENDAR));
+        items.register(bus);
+        bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+                event.accept(climate.get());
+                event.accept(wind.get());
+                event.accept(calendar.get());
+            }
+        });
         NeoForge.EVENT_BUS.addListener(WeatherMod::unload);
         NeoForge.EVENT_BUS.addListener(CalendarData::before);
         NeoForge.EVENT_BUS.addListener(CalendarData::sleep);
