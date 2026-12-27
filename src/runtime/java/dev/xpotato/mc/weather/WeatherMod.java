@@ -16,10 +16,19 @@ public final class WeatherMod {
 
     public WeatherMod() {
         NeoForge.EVENT_BUS.addListener(WeatherMod::unload);
+        NeoForge.EVENT_BUS.addListener(CalendarData::before);
+        NeoForge.EVENT_BUS.addListener(CalendarData::sleep);
+        NeoForge.EVENT_BUS.addListener(CalendarData::after);
     }
 
     private static void unload(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel level) grids.remove(level);
+    }
+
+    /** Every dimension shares the overworld calendar, independent of local atmosphere support. */
+    public static Optional<WorldCalendar> calendar(ServerLevel level) {
+        if (!level.getServer().isSameThread()) throw new IllegalStateException("Server thread required");
+        return Optional.ofNullable(level.getServer().overworld()).map(CalendarData::read);
     }
 
     /** Regional outdoor estimate only. No shelter, roof, machinery or player effects. */

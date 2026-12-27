@@ -5,7 +5,7 @@ license="All Rights Reserved"
 modId="principia_weather"
 version="${modVersion}"
 displayName="Principia: Weather"
-description="Regional pressure, temperature, humidity and wind."
+description="Regional pressure, temperature, humidity, wind and a seasonal calendar."
 [[dependencies.principia_weather]]
 modId="neoforge"
 type="required"
