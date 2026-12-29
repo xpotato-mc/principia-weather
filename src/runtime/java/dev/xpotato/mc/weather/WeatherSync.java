@@ -47,6 +47,7 @@ final class WeatherSync {
 
     private static void after(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 10 != 0
+                || player.connection == null || player.connection.getConnection().channel() == null
                 || !NetworkRegistry.hasChannel(player.connection,Local.ID.id())) return;
         var level = player.serverLevel();
         var air = WeatherMod.sample(level,player.blockPosition()).orElse(null);

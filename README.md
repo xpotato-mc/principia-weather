@@ -1,10 +1,20 @@
-# Principia Weather
+# Principia: Weather
 
-Minecraft Java 1.21.1 / NeoForge 21.1.268。Core が必須。Artisans、Cultivation、Vitalis、Disaster は不要。
+[![Release](https://img.shields.io/badge/Release-0.1.4-268555)](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.4) ![Minecraft Java](https://img.shields.io/badge/Minecraft_Java-1.21.1-507C3C) ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.268-C65620) [![License](https://img.shields.io/badge/License-Modpack_exception-555)](LICENSE)
+
+地域ごとの気温・湿度・風を計器で測り、地上世界の暦で季節を確認できます。風は飛んでいる矢や雪玉の軌道にも影響します。
+
+**[配布JARとリリースノート](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.4)**
+
+## 導入
+
+Java 21、Minecraft Java Edition 1.21.1、NeoForge 21.1.268 を使用します。サーバーとクライアント双方の `mods` に [Core 0.1.12](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.12) と `principia-weather-neoforge-1.21.1-0.1.4.jar` を入れてください。
+
+環境音や吊り看板の揺れを風に連動させるには、クライアントだけに [Ambience 0.2.0](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.0) を追加します。鎖、ランタン、草木の描画には Iris と [Vesper 0.3.3](https://github.com/xpotato-mc/vesper-shaders/releases/tag/v0.3.3) も必要です。
 
 ## 計器と暦の使い方
 
-0.1.2-dev では次の3点を作れる。材料の並べ方は自由で、どれも持ち物画面の2×2枠で作成できる。手に持って空中を右クリックすると、結果がホットバーの上に表示される。クリエイティブでは「道具と実用品」から選べる。
+次の3点を作れる。材料の並べ方は自由で、どれも持ち物画面の2×2枠で作成できる。手に持って空中を右クリックすると、結果がホットバーの上に表示される。クリエイティブでは「道具と実用品」から選べる。
 
 | 道具 | 材料（各1個） | 表示 |
 |---|---|---|
@@ -13,6 +23,19 @@ Minecraft Java 1.21.1 / NeoForge 21.1.268。Core が必須。Artisans、Cultivat
 | 暦 | 紙、イカスミ、糸 | 地上世界の年、季節、季節内の日付 |
 
 風が南へ進むときは「北の風」と表示する。風速表示は小数第2位以下を切り捨て、0.1 m/s 未満は「ほぼ無風」とする。計器は使用時に現在地の地域気象を読み取る。建物や風車の風上の壁による遮蔽は含まない。通常世界以外では外気の測定ができず、暦は全次元で読める。アイコンはバニラの画像を仮使用している。
+
+## 飛翔体と風
+
+通常世界の上空を飛ぶ対象に、無風時からの水平抗力の差を適用します。1 tick あたりの速度変化は最大 0.012 ブロック/tick です。風上6ブロック以内に遮蔽物または未読込のチャンクがあると影響を止めます。生物、着地済み、静止中、水中、溶岩中の対象は除きます。
+
+エンティティタイプのタグは上から順に優先されます。データパックの `data/principia_weather/tags/entity_type/` から追加できます。
+
+| タグ | 対象 |
+|---|---|
+| wind_bullet | 初期状態は空。他MODの弾を登録可能。即時着弾方式は対象外 |
+| wind_heavy | トライデント、エンダーパール |
+| wind_medium | 矢、光の矢 |
+| wind_light | 卵、雪玉 |
 
 ## 地域気象の取得
 
@@ -34,25 +57,12 @@ Minecraft Java 1.21.1 / NeoForge 21.1.268。Core が必須。Artisans、Cultivat
 
 Java 21 で `./gradlew clean check weatherSources` を実行する。ここで作る ZIP は連携用ソース。ゲーム用 JAR と GameTest は [Core](https://github.com/xpotato-mc/principia-core) 側で `./gradlew -PweatherDir=../principia-weather :weather:build :neoforge:runGameTestServer` を実行する。通常の Core ビルドはハッシュ固定版を使用する。
 
-## Wind flight (0.1.4-dev, NeoForge 1.21.1)
+### クライアント向け気象イベント
 
-Weather samples the Overworld grid on the server and applies only the change in horizontal drag relative to still air. Horizontal velocity changes are capped at 0.012 blocks/tick per tick. A solid upwind block or missing chunk in the six-block probe suppresses the effect. This local approximation does not simulate ventilation. Living entities, water, lava, grounded and stationary entities are excluded.
+NeoForge のゲームイベントバスで `dev.xpotato.mc.weather.LocalWeatherEvent` を購読します。クライアントのゲームスレッドで通知され、対象ワールドは `event.level` です。
 
-Entity type tags under `data/principia_weather/tags/entity_type/` select the response in priority order.
+通信には任意の `principia_weather:local` v1 を使います。10 tickごとに東・南への風速と日番号を送り、20 tickごとに気温（℃）と相対湿度（0〜1）を加えます。日番号0は風のみ、1〜96は暦の更新です。気象モデルの対象外では風速は0、気温と湿度はNaNです。
 
-| Tag | Default |
-|---|---|
-| wind_bullet | Empty. Add compatible projectile entity IDs from gun mods. Hitscan weapons have no entity to update. |
-| wind_heavy | Trident, ender pearl |
-| wind_medium | Arrow, spectral arrow |
-| wind_light | Egg, snowball |
+## 利用条件
 
-Install Core 0.1.12-dev and Weather 0.1.4-dev on both sides. Add Ambience 0.2.0-dev.12 on the client only for hanging signs. For chains, lanterns and vegetation use Iris and the matching Vesper pack. The client takes the eight nearest valid attachments within a 19 × 17 × 19 search box and follows up to 12 vertical chain blocks. Horizontal, submerged and double-ended chains stay fixed. The block collision shape and light grid remain fixed.
-
-For a field check use a crosswind measured by the anemometer. Compare a ceiling sign, a three-chain lantern, a chain fixed at both ends and a sheltered copy. Check text alignment and shadows, then compare arrow and snowball impacts downrange with the same launch velocity. Avoid changing the server wind grid to force a result.
-
-## Client weather API (NeoForge 1.21.1)
-
-Weather owns sampling, projectile physics and the optional play-to-client channel `principia_weather:local` v1. No Iris or Ambience classes are required. Every 10 ticks the server sends east and south velocity (two floats, m/s) and an unsigned day byte. Zero means wind only. Every 20 ticks the day is 1–96 and two floats follow (°C, relative humidity). Outside the atmosphere model wind is zero and climate values are NaN.
-
-Subscribe to `dev.xpotato.mc.weather.LocalWeatherEvent` on the NeoForge game bus on the client game thread. Use its level for world-scoped state. Ambience handles interpolation, shelter, pendulum motion and Iris uniforms. Vesper 0.3.3-rc.2 draws the result. Old Ambience channels are not sent. Upgrade both mods together.
+[LICENSE](LICENSE) に従い、公式JARを未改変のままMODパックに同梱できます。元のファイル名と権利表示を保ち、パックの説明またはクレジットに作者名とプロジェクトへのリンクを掲載してください。単体の再配布や改変版の公開は許可していません。

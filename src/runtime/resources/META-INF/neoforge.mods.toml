@@ -1,6 +1,6 @@
 modLoader="javafml"
 loaderVersion="[4,)"
-license="All Rights Reserved"
+license="All Rights Reserved (modpack exception, see LICENSE)"
 [[mods]]
 modId="principia_weather"
 version="${modVersion}"

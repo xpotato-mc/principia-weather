@@ -1,6 +1,6 @@
 plugins { id 'java-library' }
 group='dev.xpotato.mc'
-version='0.1.4-dev'
+version='0.1.4'
 java.toolchain.languageVersion=JavaLanguageVersion.of(21)
 sourceSets {
     contract {
@@ -28,6 +28,7 @@ check.dependsOn contractTest, calendarTest, instrumentTest
 tasks.register('weatherSources', Zip) {
     from('src/main/java') { into 'java' }
     from('src/runtime/java') { into 'java' }
+    from('LICENSE') { into 'resources' }
     from('src/runtime/resources') { into 'resources' }
     archiveFileName="weather-${version}-sources.zip"
     destinationDirectory=layout.buildDirectory.dir('distributions')
