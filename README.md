@@ -33,3 +33,20 @@ Minecraft Java 1.21.1 / NeoForge 21.1.268。Core が必須。Artisans、Cultivat
 ## 開発
 
 Java 21 で `./gradlew clean check weatherSources` を実行する。ここで作る ZIP は連携用ソース。ゲーム用 JAR と GameTest は [Core](https://github.com/xpotato-mc/principia-core) 側で `./gradlew -PweatherDir=../principia-weather :weather:build :neoforge:runGameTestServer` を実行する。通常の Core ビルドはハッシュ固定版を使用する。
+
+## Wind flight (0.1.3-dev, NeoForge 1.21.1)
+
+Weather samples the Overworld grid on the server and applies only the change in horizontal drag relative to still air. Horizontal velocity changes are capped at 0.012 blocks/tick per tick. A solid upwind block or missing chunk in the six-block probe suppresses the effect. This local approximation does not simulate ventilation. Living entities, water, lava, grounded and stationary entities are excluded.
+
+Entity type tags under `data/principia_weather/tags/entity_type/` select the response in priority order.
+
+| Tag | Default |
+|---|---|
+| wind_bullet | Empty. Add compatible projectile entity IDs from gun mods. Hitscan weapons have no entity to update. |
+| wind_heavy | Trident, ender pearl |
+| wind_medium | Arrow, spectral arrow |
+| wind_light | Egg, snowball |
+
+With the matching Ambience build on the server and client, the existing flow packet also drives hanging signs. For chains, lanterns and vegetation use Iris and the matching Vesper pack. The client takes the eight nearest valid attachments within a 19 × 17 × 19 search box and follows up to 12 vertical chain blocks. Horizontal, submerged and double-ended chains stay fixed. The block collision shape and light grid remain fixed.
+
+For a field check use a crosswind measured by the anemometer. Compare a ceiling sign, a three-chain lantern, a chain fixed at both ends and a sheltered copy. Check text alignment and shadows, then compare arrow and snowball impacts downrange with the same launch velocity. Avoid changing the server wind grid to force a result.
