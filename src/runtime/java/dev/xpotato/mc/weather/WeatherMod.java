@@ -18,7 +18,17 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 public final class WeatherMod {
     private static final WeakHashMap<ServerLevel,WeatherGrid> grids=new WeakHashMap<>();
 
-    public WeatherMod(IEventBus bus) {
+    private static final net.neoforged.neoforge.common.ModConfigSpec.DoubleValue AMPLITUDE;
+    private static final net.neoforged.neoforge.common.ModConfigSpec CONFIG;
+    static {
+        var builder = new net.neoforged.neoforge.common.ModConfigSpec.Builder();
+        AMPLITUDE = builder.comment("Seasonal outdoor temperature amplitude in degrees Celsius. 0 disables it. Try 8 for a 16 degree annual range.")
+                .defineInRange("seasonalAmplitudeC", 0.0, 0.0, 20.0);
+        CONFIG = builder.build();
+    }
+
+    public WeatherMod(IEventBus bus, net.neoforged.fml.ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, CONFIG, "principia-weather-server.toml");
         WeatherSync.install(bus);
         var items = DeferredRegister.createItems("principia_weather");
         var climate = items.register("thermo_hygrometer", () -> new InstrumentItem(InstrumentItem.Kind.THERMO_HYGROMETER));
@@ -51,6 +61,15 @@ public final class WeatherMod {
 
     /** Regional outdoor estimate only. No shelter, roof, machinery or player effects. */
     public static Optional<Atmosphere> sample(ServerLevel level, BlockPos pos) {
+        return sample(level, pos, true);
+    }
+
+    /** For consumers that exclude seasonal effects while retaining daylight and precipitation. */
+    public static Optional<Atmosphere> sampleWithoutSeasons(ServerLevel level, BlockPos pos) {
+        return sample(level, pos, false);
+    }
+
+    private static Optional<Atmosphere> sample(ServerLevel level, BlockPos pos, boolean seasonal) {
         if (!level.getServer().isSameThread()) throw new IllegalStateException("Server thread required");
         if (!Level.OVERWORLD.equals(level.dimension()) || !level.isInWorldBounds(pos)) return Optional.empty();
         var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
@@ -65,6 +84,8 @@ public final class WeatherMod {
         boolean rain=wet && level.isRaining();
         double day=Math.cos((level.getDayTime()%24000-6000)*Math.PI/12000);
         double c=5+18*biome.getBaseTemperature()-.0065*height+3*day-(rain?2:0);
+        double amplitude = seasonal ? AMPLITUDE.get() : 0.0;
+        if (amplitude > 0) c += CalendarData.read(level).seasonalOffsetC(amplitude);
         double rh=wet ? (rain?.90:.60)-.05*day : .25;
         return Optional.of(new Atmosphere(tick,273.15+Math.clamp(c,-40.,50.),
                 wind.seaPa()*Math.exp(-height/8434.),rh,wind.east(),0,wind.south()));

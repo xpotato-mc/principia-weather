@@ -51,11 +51,19 @@ Java 21、Minecraft Java Edition 1.21.1、NeoForge 21.1.268 を使用します�
 
 - 導入時は春の1日目。春夏秋冬は各24日で、1年は96日。年・年内の日・季節内の日は1から数える。既存ワールドの経過日数は遡って加算しない。
 - 地上世界の通常の夜明けと睡眠で迎えた朝に1日進む。日の境界はバニラの時刻0。時刻の停止中は暦も停止する。各 tick の開始と終了だけを比較して、時刻コマンドによる飛びや巻き戻しを除外する。進んだ日数はワールドに保存する。
-- `WorldCalendar.at(gameTime, dayTime, elapsedDays)` は経過 tick、昼夜の時刻、保存した日数から表示用の値を得る。季節による気温・作物・設備への補正、設定画面、暦変更コマンドは未実装。
+- `WorldCalendar.at(gameTime, dayTime, elapsedDays)` は経過 tick、昼夜の時刻、保存した日数から表示用の値を得る。暦変更コマンドは未実装。
+
+### 季節による外気温の変化（[0.1.5-dev.1](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.5-dev.1)）
+
+Core 0.1.12 と開発版の Weather をサーバーとクライアントの両方に入れます。0.1.4 とは入れ替えてください。初回起動後にワールドを閉じ、サーバー側の `config/principia-weather-server.toml` で `seasonalAmplitudeC = 8.0` と設定して再起動します。ワールド別に指定する場合は、そのワールドの `serverconfig` に同名のファイルを置きます。
+
+初期値は 0.0（無効）。0～20 °C の範囲で年間の振幅を指定します。8.0 の場合、春・秋の13日目の朝は補正ゼロ、夏の13日目の朝は +8 °C、冬は −8 °C です。96日周期の正弦波で時刻に応じて連続的に変化します。全バイオーム共通で、補正後の気温は従来の −40～50 °C に収めます。雨雪の種類、相対湿度、気圧、風の計算は変わりません。
+
+温湿度計、クライアントへの気象通知、`WeatherMod.sample` を使う設備や体調管理には補正後の値が届きます。季節の影響を除きたいMODは `WeatherMod.sampleWithoutSeasons(level, pos)` を使用してください。
 
 ## 開発
 
-Java 21 で `./gradlew clean check weatherSources` を実行する。ここで作る ZIP は連携用ソース。ゲーム用 JAR と GameTest は [Core](https://github.com/xpotato-mc/principia-core) 側で `./gradlew -PweatherDir=../principia-weather :weather:build :neoforge:runGameTestServer` を実行する。通常の Core ビルドはハッシュ固定版を使用する。
+Java 21 で `./gradlew clean check weatherSources` を実行する。ここで作る ZIP は連携用ソース。ゲーム用 JAR と GameTest は [Core](https://github.com/xpotato-mc/principia-core) 側で `./gradlew -PweatherDir=../principia-weather -Pweather_version=0.1.5-dev.1 :weather:build :neoforge:runGameTestServer` を実行する。通常の Core ビルドはハッシュ固定版を使用する。
 
 ### クライアント向け気象イベント
 

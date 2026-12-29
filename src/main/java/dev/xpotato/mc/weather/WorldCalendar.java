@@ -36,6 +36,12 @@ public record WorldCalendar(long gameTime, long dayTime, long elapsedDays) {
         };
     }
 
+    /** Positive in midsummer, negative in midwinter. Reduce to one year before conversion. */
+    public double seasonalOffsetC(double amplitudeC) {
+        double days = dayOfYear() - 1 + (double) tickOfDay() / TICKS_PER_DAY;
+        return amplitudeC * Math.sin(2 * Math.PI * (days - DAYS_PER_SEASON / 2.0) / DAYS_PER_YEAR);
+    }
+
     /** Inspect only a single vanilla tick, never the gap between two level ticks. */
     static boolean crossedDawn(long before, long after, boolean daylight, boolean slept, float rate) {
         if (!daylight || after <= before

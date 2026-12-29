@@ -8,6 +8,17 @@ public final class CalendarTest {
     }
 
     public static void main(String[] args) {
+        for (int d = 0; d < DAYS_PER_YEAR; d++) {
+            var date = at(0, 0, d);
+            double value = date.seasonalOffsetC(8);
+            check(date.seasonalOffsetC(0) == 0 && Math.abs(value) <= 8, "disabled and bounded");
+            check(value == at(1, 24000, d + DAYS_PER_YEAR).seasonalOffsetC(8), "annual repeat");
+            check(Math.abs(value + at(0, 0, d + 48).seasonalOffsetC(8)) < 1e-12, "opposite seasons");
+            double last = at(0, 23999, d).seasonalOffsetC(8);
+            check(Math.abs(last - at(0, 0, d + 1).seasonalOffsetC(8)) < 0.000023, "continuous dawn");
+        }
+        check(at(0, 0, 36).seasonalOffsetC(8) == 8 && at(0, 0, 84).seasonalOffsetC(8) == -8, "peaks");
+        check(at(0, 0, 12).seasonalOffsetC(8) == 0, "spring midpoint");
         var start = WorldCalendar.at(0, 0, 0);
         check(start.year() == 1 && start.dayOfYear() == 1 && start.dayOfSeason() == 1,
                 "one-based calendar");

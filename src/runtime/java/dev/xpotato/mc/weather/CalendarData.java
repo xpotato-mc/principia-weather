@@ -15,6 +15,7 @@ final class CalendarData extends SavedData {
     private long days;
     private long start;
     private boolean slept;
+    private boolean ticking;
 
     private static CalendarData load(CompoundTag tag, HolderLookup.Provider lookup) {
         var data = new CalendarData();
@@ -33,7 +34,16 @@ final class CalendarData extends SavedData {
     }
 
     static WorldCalendar read(ServerLevel overworld) {
-        return WorldCalendar.at(overworld.getGameTime(), overworld.getDayTime(), get(overworld).days);
+        return WorldCalendar.at(overworld.getGameTime(), overworld.getDayTime(), get(overworld).effectiveDays(overworld));
+    }
+
+    // Player ticks may sample the new morning before LevelTickEvent.Post commits it.
+    private long effectiveDays(ServerLevel level) {
+        if (ticking && days < Long.MAX_VALUE && WorldCalendar.crossedDawn(start, level.getDayTime(),
+                level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT), slept, level.getDayTimePerTick())) {
+            return days + 1;
+        }
+        return days;
     }
 
     static void before(LevelTickEvent.Pre event) {
@@ -41,6 +51,7 @@ final class CalendarData extends SavedData {
             var data = get(level);
             data.start = level.getDayTime();
             data.slept = false;
+            data.ticking = true;
         }
     }
 
@@ -53,10 +64,10 @@ final class CalendarData extends SavedData {
     static void after(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel level && Level.OVERWORLD.equals(level.dimension())) {
             var data = get(level);
-            if (WorldCalendar.crossedDawn(data.start, level.getDayTime(),
-                    level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT), data.slept,
-                    level.getDayTimePerTick()) && data.days < Long.MAX_VALUE) {
-                data.days++;
+            long next = data.effectiveDays(level);
+            data.ticking = false;
+            if (next != data.days) {
+                data.days = next;
                 data.setDirty();
             }
         }
