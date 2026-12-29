@@ -32,6 +32,7 @@ public final class WeatherMod {
             }
         });
         NeoForge.EVENT_BUS.addListener(WeatherMod::unload);
+        NeoForge.EVENT_BUS.addListener(FlightEvents::before);
         NeoForge.EVENT_BUS.addListener(CalendarData::before);
         NeoForge.EVENT_BUS.addListener(CalendarData::sleep);
         NeoForge.EVENT_BUS.addListener(CalendarData::after);
