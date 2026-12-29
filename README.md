@@ -34,7 +34,7 @@ Minecraft Java 1.21.1 / NeoForge 21.1.268。Core が必須。Artisans、Cultivat
 
 Java 21 で `./gradlew clean check weatherSources` を実行する。ここで作る ZIP は連携用ソース。ゲーム用 JAR と GameTest は [Core](https://github.com/xpotato-mc/principia-core) 側で `./gradlew -PweatherDir=../principia-weather :weather:build :neoforge:runGameTestServer` を実行する。通常の Core ビルドはハッシュ固定版を使用する。
 
-## Wind flight (0.1.3-dev, NeoForge 1.21.1)
+## Wind flight (0.1.4-dev, NeoForge 1.21.1)
 
 Weather samples the Overworld grid on the server and applies only the change in horizontal drag relative to still air. Horizontal velocity changes are capped at 0.012 blocks/tick per tick. A solid upwind block or missing chunk in the six-block probe suppresses the effect. This local approximation does not simulate ventilation. Living entities, water, lava, grounded and stationary entities are excluded.
 
@@ -47,6 +47,12 @@ Entity type tags under `data/principia_weather/tags/entity_type/` select the res
 | wind_medium | Arrow, spectral arrow |
 | wind_light | Egg, snowball |
 
-With the matching Ambience build on the server and client, the existing flow packet also drives hanging signs. For chains, lanterns and vegetation use Iris and the matching Vesper pack. The client takes the eight nearest valid attachments within a 19 × 17 × 19 search box and follows up to 12 vertical chain blocks. Horizontal, submerged and double-ended chains stay fixed. The block collision shape and light grid remain fixed.
+Install Core 0.1.12-dev and Weather 0.1.4-dev on both sides. Add Ambience 0.2.0-dev.12 on the client only for hanging signs. For chains, lanterns and vegetation use Iris and the matching Vesper pack. The client takes the eight nearest valid attachments within a 19 × 17 × 19 search box and follows up to 12 vertical chain blocks. Horizontal, submerged and double-ended chains stay fixed. The block collision shape and light grid remain fixed.
 
 For a field check use a crosswind measured by the anemometer. Compare a ceiling sign, a three-chain lantern, a chain fixed at both ends and a sheltered copy. Check text alignment and shadows, then compare arrow and snowball impacts downrange with the same launch velocity. Avoid changing the server wind grid to force a result.
+
+## Client weather API (NeoForge 1.21.1)
+
+Weather owns sampling, projectile physics and the optional play-to-client channel `principia_weather:local` v1. No Iris or Ambience classes are required. Every 10 ticks the server sends east and south velocity (two floats, m/s) and an unsigned day byte. Zero means wind only. Every 20 ticks the day is 1–96 and two floats follow (°C, relative humidity). Outside the atmosphere model wind is zero and climate values are NaN.
+
+Subscribe to `dev.xpotato.mc.weather.LocalWeatherEvent` on the NeoForge game bus on the client game thread. Use its level for world-scoped state. Ambience handles interpolation, shelter, pendulum motion and Iris uniforms. Vesper 0.3.3-rc.2 draws the result. Old Ambience channels are not sent. Upgrade both mods together.

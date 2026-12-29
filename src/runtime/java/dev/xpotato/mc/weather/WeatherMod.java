@@ -19,6 +19,7 @@ public final class WeatherMod {
     private static final WeakHashMap<ServerLevel,WeatherGrid> grids=new WeakHashMap<>();
 
     public WeatherMod(IEventBus bus) {
+        WeatherSync.install(bus);
         var items = DeferredRegister.createItems("principia_weather");
         var climate = items.register("thermo_hygrometer", () -> new InstrumentItem(InstrumentItem.Kind.THERMO_HYGROMETER));
         var wind = items.register("anemometer", () -> new InstrumentItem(InstrumentItem.Kind.ANEMOMETER));
