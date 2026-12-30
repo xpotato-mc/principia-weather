@@ -38,6 +38,12 @@ final class InstrumentItem extends Item {
         return InteractionResultHolder.consume(stack);
     }
 
+    private static Component stage(RegionalWeather sample, boolean snow) {
+        if (snow && sample.stage()==RegionalWeather.Stage.LIGHT) return Component.translatable(KEY+"stage.light_snow");
+        if (snow && sample.stage()==RegionalWeather.Stage.STEADY) return Component.translatable(KEY+"stage.snow");
+        return Component.translatable(KEY + "stage." + sample.stage().name().toLowerCase(Locale.ROOT));
+    }
+
     private Component read(ServerLevel level, Player player) {
         if (kind == Kind.CALENDAR) {
             var date = WeatherMod.calendar(level).orElse(null);
@@ -49,9 +55,10 @@ final class InstrumentItem extends Item {
         var pos = player.blockPosition();
         if (kind == Kind.ANEMOMETER && player.isShiftKeyDown()) {
             var cloud = WeatherMod.cloudSignal(level,pos).orElse(null);
-            if (cloud == null) return Component.translatable(KEY + "no_air");
+            var outlook = WeatherMod.outlook(level,pos).orElse(null);
+            if (cloud == null || outlook == null) return Component.translatable(KEY + "no_air");
             return Component.translatable(KEY + (cloud.persistent() ? "cloud_sustained" : "cloud"),
-                    InstrumentScale.percent(cloud.potential()));
+                    InstrumentScale.percent(cloud.potential()), stage(outlook.now(),outlook.snow()), stage(outlook.later(),outlook.snow()));
         }
         var air = (kind == Kind.ANEMOMETER ? WeatherMod.sampleLocal(level,pos)
                 : WeatherMod.sample(level,pos)).orElse(null);

@@ -24,7 +24,7 @@ public final class WeatherGrid {
         n=(n^(n>>>27))*0x94d049bb133111ebL;
         return n^(n>>>31);
     }
-    private double noise(long i,long j) {
+    double noise(long i,long j) {
         return (mix(seed+i*0x9e3779b97f4a7c15L+j*0x632be59bd9b4e019L)>>>11)*0x1.0p-52-1;
     }
     private static double fade(double t) { return t*t*t*(10+t*(-15+6*t)); }

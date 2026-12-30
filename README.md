@@ -26,6 +26,15 @@ Java 21、Minecraft Java Edition 1.21.1、NeoForge 21.1.268 を使用します�
 
 風が南へ進むときは「北の風」と表示する。風速表示は小数第2位以下を切り捨て、0.1 m/s 未満は「ほぼ無風」とする。計器は使用時に現在地の地域気象を読み取る。開発版では風向風速計に周囲の遮蔽を反映する。通常世界以外では外気の測定ができず、暦は全次元で読める。アイコンはバニラの画像を仮使用している。
 
+## 移動する雲域と短時間の見通し（[0.1.5-dev.4](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.5-dev.4)）
+
+Core 0.1.12 と組み合わせ、サーバーとクライアントの両方で Weather を開発版に入れ替えます。風向風速計を持ってしゃがみながら空中を右クリックすると、雲の発達指数と地域モデルの現在・1,200 tick先（20 TPSで1分後）の状態を表示します。通常の右クリックは局所風です。
+
+- 広い雲域と細かい雲域を気圧場と同じ速度で動かし、湿度と気圧の推移から雲量を推定します。雲量と降水強度は0～1で連続的に変わります。現在と300・600 tick前の雲量を調べ、厚い雲が続くと降水強度が上がります。降水のないバイオームでは強度は0です。
+- 表示は晴れ・曇り・小雨・本降りの4段階です。基準気温が0 ℃以下では小雪・雪と表示します。短時間の見通しでは現在地の気温・湿度を固定し、雲域と気圧場を進めます。台風などの災害は含みません。
+- 表示は地域モデルの試算です。実際の雲や降水、音、農地、消火、積雪は変更しません。バニラの降水でモデル自身が強まるのを防ぐため、モデル用の気温・湿度には降水補正を掛けません。従来の雲指数は観測湿度を使うため、両者は一致しない場合があります。
+- サーバーでは `WeatherMod.outlook(level, pos)` で現在と1,200 tick先を取得できます。未読込地点・範囲外・地上世界以外は空です。対応クライアントには20 tickごとに任意の `principia_weather:sky` 経由で現在地の雲量・降水強度・雪判定を渡します。`RegionalWeatherEvent` は描画や環境音の連携用で、ワールド変更時には値を破棄してください。
+
 ## 局所風と雲の発達指数（[0.1.5-dev.3](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.5-dev.3)）
 
 サーバーとクライアントの両方で、Core 0.1.12 と組み合わせて Weather を開発版に入れ替えてください。
@@ -83,7 +92,7 @@ Core 0.1.12 と開発版の Weather をサーバーとクライアントの両�
 
 ## 開発
 
-Java 21 で `./gradlew clean check weatherSources` を実行する。ここで作る ZIP は連携用ソース。ゲーム用 JAR と GameTest は [Core](https://github.com/xpotato-mc/principia-core) 側で `./gradlew -PweatherDir=../principia-weather -Pweather_version=0.1.5-dev.3 :weather:build :neoforge:runGameTestServer` を実行する。通常の Core ビルドはハッシュ固定版を使用する。
+Java 21 で `./gradlew clean check weatherSources` を実行する。ここで作る ZIP は連携用ソース。ゲーム用 JAR と GameTest は [Core](https://github.com/xpotato-mc/principia-core) 側で `./gradlew -PweatherDir=../principia-weather -Pweather_version=0.1.5-dev.4 :weather:build :neoforge:runGameTestServer` を実行する。通常の Core ビルドはハッシュ固定版を使用する。
 
 ### クライアント向け気象イベント
 

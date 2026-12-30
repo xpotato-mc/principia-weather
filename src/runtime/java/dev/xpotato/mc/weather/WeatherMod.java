@@ -93,7 +93,26 @@ public final class WeatherMod {
         return sample(level, pos, false);
     }
 
+    public record Outlook(RegionalWeather now, RegionalWeather later, boolean snow) {}
+
+    /** Independent of the vanilla rain switch so a global shower cannot generate its own signal. */
+    public static Optional<Outlook> outlook(ServerLevel level, BlockPos pos) {
+        return sample(level,pos,true,false).map(air -> {
+            var grid = grids.get(level);
+            int x=pos.getX(), z=pos.getZ();
+            var chunk=level.getChunkSource().getChunkNow(x>>4,z>>4);
+            boolean wet=chunk.getNoiseBiome(x>>2,pos.getY()>>2,z>>2).value().hasPrecipitation();
+            double rh=air.relativeHumidity();
+            return new Outlook(RegionalWeather.sample(grid,x,z,air.tick(),rh,wet),
+                    RegionalWeather.sample(grid,x,z,air.tick()+RegionalWeather.OUTLOOK_TICKS,rh,wet), air.kelvin() <= 273.15);
+        });
+    }
+
     private static Optional<Atmosphere> sample(ServerLevel level, BlockPos pos, boolean seasonal) {
+        return sample(level,pos,seasonal,true);
+    }
+
+    private static Optional<Atmosphere> sample(ServerLevel level, BlockPos pos, boolean seasonal, boolean vanillaRain) {
         if (!level.getServer().isSameThread()) throw new IllegalStateException("Server thread required");
         if (!Level.OVERWORLD.equals(level.dimension()) || !level.isInWorldBounds(pos)) return Optional.empty();
         var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
@@ -105,7 +124,7 @@ public final class WeatherMod {
         var wind=grid.sample(pos.getX(),pos.getZ(),tick);
         int height=pos.getY()-level.getSeaLevel();
         boolean wet=biome.hasPrecipitation();
-        boolean rain=wet && level.isRaining();
+        boolean rain=vanillaRain && wet && level.isRaining();
         double day=Math.cos((level.getDayTime()%24000-6000)*Math.PI/12000);
         double normal = 5 + 18 * biome.getBaseTemperature() - .0065 * height;
         double amplitude = seasonal ? AMPLITUDE.get() : 0.0;

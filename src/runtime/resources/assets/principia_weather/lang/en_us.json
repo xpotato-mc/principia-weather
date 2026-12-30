@@ -24,6 +24,12 @@
   "reading.principia_weather.season.autumn": "Autumn",
   "reading.principia_weather.season.winter": "Winter",
   "reading.principia_weather.moisture": "Dew point %s °C  Vapour pressure %s Pa",
-  "reading.principia_weather.cloud": "Cloud potential %s / 100",
-  "reading.principia_weather.cloud_sustained": "Cloud potential %s / 100 (sustained pressure signal)"
+  "reading.principia_weather.cloud": "Cloud index %s  Model %s → 1 min %s",
+  "reading.principia_weather.cloud_sustained": "Cloud index %s sustained  Model %s → 1 min %s",
+  "reading.principia_weather.stage.clear": "Clear",
+  "reading.principia_weather.stage.cloudy": "Cloudy",
+  "reading.principia_weather.stage.light": "Light rain",
+  "reading.principia_weather.stage.steady": "Steady rain",
+  "reading.principia_weather.stage.light_snow": "Light snow",
+  "reading.principia_weather.stage.snow": "Snow"
 }

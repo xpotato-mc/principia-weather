@@ -24,6 +24,12 @@
   "reading.principia_weather.season.autumn": "秋",
   "reading.principia_weather.season.winter": "冬",
   "reading.principia_weather.moisture": "露点 %s °C  水蒸気分圧 %s Pa",
-  "reading.principia_weather.cloud": "雲の発達指数 %s / 100",
-  "reading.principia_weather.cloud_sustained": "雲の発達指数 %s / 100（気圧条件が持続）"
+  "reading.principia_weather.cloud": "雲指数 %s　地域モデル %s → 1分後 %s",
+  "reading.principia_weather.cloud_sustained": "雲指数 %s持続　地域モデル %s → 1分後 %s",
+  "reading.principia_weather.stage.clear": "晴れ",
+  "reading.principia_weather.stage.cloudy": "曇り",
+  "reading.principia_weather.stage.light": "小雨",
+  "reading.principia_weather.stage.steady": "本降り",
+  "reading.principia_weather.stage.light_snow": "小雪",
+  "reading.principia_weather.stage.snow": "雪"
 }
