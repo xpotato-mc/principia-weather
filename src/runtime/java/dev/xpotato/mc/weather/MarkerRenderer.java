@@ -20,6 +20,11 @@ public final class MarkerRenderer implements BlockEntityRenderer<WindMarker.Head
     private final BlockRenderDispatcher blocks;
     private MarkerRenderer(BlockEntityRendererProvider.Context ctx){ blocks=ctx.getBlockRenderDispatcher(); }
 
+    @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(WindMarker.Head head) {
+        var bounds=new net.minecraft.world.phys.AABB(head.getBlockPos());
+        return head.getBlockState().is(WindMarker.SOCK.get()) ? bounds.inflate(.32,0,.32) : bounds;
+    }
+
     private record Parts(BlockRenderDispatcher blocks,PoseStack pose,MultiBufferSource output,int light,int overlay) {
         void part(Block material,float x,float y,float z,float w,float h,float d) {
             pose.pushPose();
@@ -54,22 +59,22 @@ public final class MarkerRenderer implements BlockEntityRenderer<WindMarker.Head
             }
             p.part(Blocks.OAK_PLANKS,0,0,.2f,2,2,3);
         } else if(state.is(WindMarker.VANE.get())) {
-            var wood=Blocks.DARK_OAK_PLANKS;
-            p.part(wood,0,0,0,1,1,13);
-            p.part(wood,0,1.8f,0,2,3,5);
-            p.part(wood,0,3,-2,2,3,2);
-            p.part(Blocks.RED_WOOL,0,4.8f,-2,1,1,2);
-            p.part(Blocks.YELLOW_WOOL,0,3.4f,-3.8f,1,1,1.7f);
-            p.part(wood,0,3,3,1,2,2);
-            p.part(wood,0,4,4,1,1,2);
-            p.part(wood,0,0,5,1,3,2);
+            // The beak and the stepped point of the arrow both face local -Z.
+            for (var piece : VaneModel.PARTS)
+                p.part(piece.block(),0,piece.y(),piece.z(),piece.width(),piece.height(),piece.length());
         } else {
-            pose.translate(0,0,1);
-            pose.mulPose(Axis.XP.rotationDegrees((float)(85-26*head.lift)));
-            for(int i=0;i<5;i++) {
-                pose.mulPose(Axis.YP.rotationDegrees((float)(head.lift*2*Math.sin(now*.47-i))));
-                float width=3.5f-.45f*i;
-                p.part(i%2==0?Blocks.RED_WOOL:Blocks.WHITE_WOOL,0,0,.65f,width,width,1.32f);
+            // Offset the swivel so even a limp sleeve clears the mast.
+            p.part(Blocks.DARK_OAK_PLANKS,0,0,1.15f,.65f,.65f,2.8f);
+            pose.translate(0,0,2.3);
+            pose.mulPose(Axis.XP.rotationDegrees((float)(88-27*head.lift)));
+            for(int i=0;i<7;i++) {
+                double wave=now*.47-i*.92;
+                pose.mulPose(Axis.YP.rotationDegrees((float)(head.lift*(.55+.21*i)*Math.sin(wave))));
+                // More sag at the free end, strongest in a light breeze.
+                double bend=head.lift*(3-head.lift)*1.45 + .24*head.lift*Math.cos(wave);
+                pose.mulPose(Axis.XP.rotationDegrees((float)bend));
+                float width=2.5f-.22f*i;
+                p.part(i%2==0?Blocks.RED_WOOL:Blocks.WHITE_WOOL,0,0,.65f,width,width,1.38f);
                 pose.translate(0,0,1.3);
             }
         }
