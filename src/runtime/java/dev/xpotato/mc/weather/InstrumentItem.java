@@ -49,6 +49,13 @@ final class InstrumentItem extends Item {
         var air = WeatherMod.sample(level, player.blockPosition()).orElse(null);
         if (air == null) return Component.translatable(KEY + "no_air");
         if (kind == Kind.THERMO_HYGROMETER) {
+            if (player.isShiftKeyDown()) {
+                double c = air.kelvin() - 273.15;
+                double rh = air.relativeHumidity();
+                return Component.translatable(KEY + "moisture",
+                        Math.round(10 * Moisture.dewPointC(c, rh)) / 10.0,
+                        Math.round(Moisture.vapourPressurePa(c, rh)));
+            }
             return Component.translatable(KEY + "climate", InstrumentScale.celsius(air.kelvin()),
                     InstrumentScale.percent(air.relativeHumidity()));
         }

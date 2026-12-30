@@ -83,11 +83,12 @@ public final class WeatherMod {
         boolean wet=biome.hasPrecipitation();
         boolean rain=wet && level.isRaining();
         double day=Math.cos((level.getDayTime()%24000-6000)*Math.PI/12000);
-        double c=5+18*biome.getBaseTemperature()-.0065*height+3*day-(rain?2:0);
+        double normal = 5 + 18 * biome.getBaseTemperature() - .0065 * height;
         double amplitude = seasonal ? AMPLITUDE.get() : 0.0;
-        if (amplitude > 0) c += CalendarData.read(level).seasonalOffsetC(amplitude);
-        double rh=wet ? (rain?.90:.60)-.05*day : .25;
-        return Optional.of(new Atmosphere(tick,273.15+Math.clamp(c,-40.,50.),
+        double season = amplitude > 0 ? CalendarData.read(level).seasonalOffsetC(amplitude) : 0;
+        double c = Math.clamp(normal + 3*day - (rain ? 2 : 0) + season, -40., 50.);
+        double rh = Moisture.relative(normal, season, c, wet, rain);
+        return Optional.of(new Atmosphere(tick,273.15+c,
                 wind.seaPa()*Math.exp(-height/8434.),rh,wind.east(),0,wind.south()));
     }
 }

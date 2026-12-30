@@ -1,6 +1,6 @@
 {
   "item.principia_weather.thermo_hygrometer": "温湿度計",
-  "item.principia_weather.thermo_hygrometer.hint": "使用すると現在地の外気温と相対湿度を表示",
+  "item.principia_weather.thermo_hygrometer.hint": "使用すると現在地の外気温と相対湿度を表示。しゃがんで使用すると露点と水蒸気分圧を表示",
   "item.principia_weather.anemometer": "風向風速計",
   "item.principia_weather.anemometer.hint": "使用すると屋外の風向と風速を表示",
   "item.principia_weather.calendar": "暦",
@@ -22,5 +22,6 @@
   "reading.principia_weather.season.spring": "春",
   "reading.principia_weather.season.summer": "夏",
   "reading.principia_weather.season.autumn": "秋",
-  "reading.principia_weather.season.winter": "冬"
+  "reading.principia_weather.season.winter": "冬",
+  "reading.principia_weather.moisture": "露点 %s °C  水蒸気分圧 %s Pa"
 }

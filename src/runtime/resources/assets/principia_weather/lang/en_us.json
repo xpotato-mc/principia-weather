@@ -1,6 +1,6 @@
 {
   "item.principia_weather.thermo_hygrometer": "Thermo-Hygrometer",
-  "item.principia_weather.thermo_hygrometer.hint": "Use to read outdoor temperature and relative humidity",
+  "item.principia_weather.thermo_hygrometer.hint": "Use to read outdoor temperature and relative humidity. Sneak and use for dew point and vapour pressure",
   "item.principia_weather.anemometer": "Anemometer",
   "item.principia_weather.anemometer.hint": "Use to read outdoor wind direction and speed",
   "item.principia_weather.calendar": "Calendar",
@@ -22,5 +22,6 @@
   "reading.principia_weather.season.spring": "Spring",
   "reading.principia_weather.season.summer": "Summer",
   "reading.principia_weather.season.autumn": "Autumn",
-  "reading.principia_weather.season.winter": "Winter"
+  "reading.principia_weather.season.winter": "Winter",
+  "reading.principia_weather.moisture": "Dew point %s °C  Vapour pressure %s Pa"
 }
