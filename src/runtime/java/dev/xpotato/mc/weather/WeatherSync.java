@@ -45,7 +45,21 @@ final class WeatherSync {
         @Override public Type<Sky> type() { return ID; }
     }
 
+    private record Ring(long sectors,float present,float later,boolean snow) implements CustomPacketPayload {
+        static final Type<Ring> ID = new Type<>(ResourceLocation.fromNamespaceAndPath("principia_weather","horizon"));
+        static final StreamCodec<RegistryFriendlyByteBuf,Ring> CODEC = StreamCodec.of(
+                (b,v) -> b.writeLong(v.sectors).writeFloat(v.present).writeFloat(v.later).writeBoolean(v.snow),
+                b -> new Ring(b.readLong(),b.readFloat(),b.readFloat(),b.readBoolean()));
+        @Override public Type<Ring> type() { return ID; }
+    }
+
     private static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").optional().playToClient(Ring.ID,Ring.CODEC,(msg,ctx) -> {
+            if (!(msg.present>=0 && msg.present<=1 && msg.later>=0 && msg.later<=1)) return;
+            var level=ctx.player().level();
+            if (net.minecraft.world.level.Level.OVERWORLD.equals(level.dimension()))
+                NeoForge.EVENT_BUS.post(new HorizonEvent(level,msg.sectors,msg.present,msg.later,msg.snow));
+        });
         event.registrar("1").optional().playToClient(Sky.ID,Sky.CODEC,(msg,ctx) -> {
             if (!(msg.cover>=0 && msg.cover<=1 && msg.intensity>=0 && msg.intensity<=msg.cover)) return;
             if (net.minecraft.world.level.Level.OVERWORLD.equals(ctx.player().level().dimension()))
@@ -65,9 +79,13 @@ final class WeatherSync {
                 || !NetworkRegistry.hasChannel(player.connection,Local.ID.id())) return;
         var level = player.serverLevel();
         if (player.tickCount%20==0 && NetworkRegistry.hasChannel(player.connection,Sky.ID.id())) {
-            WeatherMod.outlook(level,player.blockPosition()).ifPresent(view ->
+            WeatherMod.outlook(level,player.blockPosition()).ifPresent(view -> {
                     PacketDistributor.sendToPlayer(player,new Sky((float)view.now().cover(),
-                            (float)view.now().intensity(),view.snow())));
+                            (float)view.now().intensity(),view.snow()));
+                    if (NetworkRegistry.hasChannel(player.connection,Ring.ID.id()))
+                        PacketDistributor.sendToPlayer(player,new Ring(WeatherMod.horizon(level,player.blockPosition()),
+                                (float)view.now().intensity(),(float)view.later().intensity(),view.snow()));
+            });
         }
         var air = WeatherMod.sampleLocal(level,player.blockPosition()).orElse(null);
         int day = player.tickCount % 20 == 0 ? WeatherMod.calendar(level).map(WorldCalendar::dayOfYear).orElse(0) : 0;

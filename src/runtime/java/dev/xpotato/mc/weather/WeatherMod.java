@@ -30,6 +30,7 @@ public final class WeatherMod {
     public WeatherMod(IEventBus bus, net.neoforged.fml.ModContainer container) {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, CONFIG, "principia-weather-server.toml");
         WeatherSync.install(bus);
+        WindMarker.install(bus);
         var items = DeferredRegister.createItems("principia_weather");
         var climate = items.register("thermo_hygrometer", () -> new InstrumentItem(InstrumentItem.Kind.THERMO_HYGROMETER));
         var wind = items.register("anemometer", () -> new InstrumentItem(InstrumentItem.Kind.ANEMOMETER));
@@ -40,6 +41,7 @@ public final class WeatherMod {
                 event.accept(climate.get());
                 event.accept(wind.get());
                 event.accept(calendar.get());
+                WindMarker.ITEMS.getEntries().forEach(entry -> event.accept(entry.get()));
             }
         });
         NeoForge.EVENT_BUS.addListener(WeatherMod::unload);
@@ -106,6 +108,11 @@ public final class WeatherMod {
             return new Outlook(RegionalWeather.sample(grid,x,z,air.tick(),rh,wet),
                     RegionalWeather.sample(grid,x,z,air.tick()+RegionalWeather.OUTLOOK_TICKS,rh,wet), air.kelvin() <= 273.15);
         });
+    }
+
+    static long horizon(ServerLevel level,BlockPos pos) {
+        return sample(level,pos,true,false).map(a -> Horizon.sample(grids.get(level),pos.getX(),pos.getZ(),
+                a.tick(),a.relativeHumidity())).orElse(0L);
     }
 
     private static Optional<Atmosphere> sample(ServerLevel level, BlockPos pos, boolean seasonal) {

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "principia_weather:block/marker_post"
+    }
+  }
+}

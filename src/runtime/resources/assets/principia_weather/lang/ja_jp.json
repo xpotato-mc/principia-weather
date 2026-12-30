@@ -31,5 +31,8 @@
   "reading.principia_weather.stage.light": "小雨",
   "reading.principia_weather.stage.steady": "本降り",
   "reading.principia_weather.stage.light_snow": "小雪",
-  "reading.principia_weather.stage.snow": "雪"
+  "reading.principia_weather.stage.snow": "雪",
+  "block.principia_weather.pinwheel": "小型風車",
+  "block.principia_weather.weather_vane": "風見鶏",
+  "block.principia_weather.windsock": "吹き流し"
 }

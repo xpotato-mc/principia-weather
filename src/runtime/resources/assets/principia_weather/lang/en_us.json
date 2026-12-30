@@ -31,5 +31,8 @@
   "reading.principia_weather.stage.light": "Light rain",
   "reading.principia_weather.stage.steady": "Steady rain",
   "reading.principia_weather.stage.light_snow": "Light snow",
-  "reading.principia_weather.stage.snow": "Snow"
+  "reading.principia_weather.stage.snow": "Snow",
+  "block.principia_weather.pinwheel": "Pinwheel",
+  "block.principia_weather.weather_vane": "Weather Vane",
+  "block.principia_weather.windsock": "Windsock"
 }

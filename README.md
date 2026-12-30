@@ -14,9 +14,27 @@ Java 21、Minecraft Java Edition 1.21.1、NeoForge 21.1.268 を使用します�
 
 環境音や吊り看板の揺れを風に連動させるには、クライアントだけに [Ambience 0.2.0](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.0) を追加します。鎖、ランタン、草木の描画には Iris と [Vesper 0.3.3](https://github.com/xpotato-mc/vesper-shaders/releases/tag/v0.3.3) も必要です。
 
+## 置いて風を読む（[0.1.5-dev.5](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.5-dev.5)）
+
+Core 0.1.12 と開発版 Weather をサーバー・クライアント双方に入れます。次の風具は持ち物の2×2枠で作れます。材料は各1個、並べ方は自由です。地面やフェンスの上に置けます。
+
+| 風具 | 材料 | 読み方 |
+|---|---|---|
+| 小型風車 | 棒、紙、糸 | 風が強いほど速く回ります。動力は取り出せません |
+| 風見鶏 | 棒、羽根、任意の板材 | くちばしが風上を指します。無風時は最後の向きを保ちます |
+| 吹き流し | 棒、糸、赤色の羊毛、白色の羊毛 | 布が風下になびき、強風ほど水平に近づきます |
+
+通常世界で周囲の壁や段差を反映した局所風を10～13 tickごとに取得します。向きは16方位、風力は0.1、2、5 m/sを境に4段階です。正確な数値は風向風速計で確認してください。
+
+### 遠くの雨雲と音
+
+[Ambience 0.2.1-dev.7](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1-dev.7) のNeoForge版をクライアントに追加すると、屋外で雨域の接近に合わせて遠い雨音と風音が聞こえます。Iris と [Vesper 0.3.6-dev.4](https://github.com/xpotato-mc/vesper-shaders/releases/tag/v0.3.6-dev.4) の雲を有効にすると、該当方角に厚い雲や遠方の降水の幕が現れ、水面にも映ります。
+
+地上世界で20 tickごとにプレイヤーから約160 mの8方位を計算します。現地の気圧場と観測者側の湿度を使い、遠方のチャンクは読み込みません。遠くの地形やバイオーム、上空の実測値は反映しません。接近はモデルの推定で、足元の降水・積雪・農地・消火はバニラのままです。
+
 ## 計器と暦の使い方
 
-次の3点を作れる。材料の並べ方は自由で、どれも持ち物画面の2×2枠で作成できる。手に持って空中を右クリックすると、結果がホットバーの上に表示される。クリエイティブでは「道具と実用品」から選べる。
+手持ち計器は次の3点。材料の並べ方は自由で、どれも持ち物画面の2×2枠で作成できる。手に持って空中を右クリックすると、結果がホットバーの上に表示される。クリエイティブでは「道具と実用品」から選べる。
 
 | 道具 | 材料（各1個） | 表示 |
 |---|---|---|
@@ -92,7 +110,7 @@ Core 0.1.12 と開発版の Weather をサーバーとクライアントの両�
 
 ## 開発
 
-Java 21 で `./gradlew clean check weatherSources` を実行する。ここで作る ZIP は連携用ソース。ゲーム用 JAR と GameTest は [Core](https://github.com/xpotato-mc/principia-core) 側で `./gradlew -PweatherDir=../principia-weather -Pweather_version=0.1.5-dev.4 :weather:build :neoforge:runGameTestServer` を実行する。通常の Core ビルドはハッシュ固定版を使用する。
+Java 21 で `./gradlew clean check weatherSources` を実行する。ここで作る ZIP は連携用ソース。ゲーム用 JAR と GameTest は [Core](https://github.com/xpotato-mc/principia-core) 側で `./gradlew -PweatherDir=../principia-weather -Pweather_version=0.1.5-dev.5 :weather:build :neoforge:runGameTestServer` を実行する。通常の Core ビルドはハッシュ固定版を使用する。
 
 ### クライアント向け気象イベント
 
