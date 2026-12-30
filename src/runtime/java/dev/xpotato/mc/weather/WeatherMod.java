@@ -64,6 +64,30 @@ public final class WeatherMod {
         return sample(level, pos, true);
     }
 
+    /** Resolved at the observation point, never fed back into the regional grid. */
+    public static Optional<Atmosphere> sampleLocal(ServerLevel level, BlockPos pos) {
+        return sample(level,pos).map(air -> {
+            var cursor = new BlockPos.MutableBlockPos();
+            var flow = LocalWind.resolve(air.eastMps(),air.southMps(),(dx,dy,dz) -> {
+                cursor.setWithOffset(pos,dx,dy,dz);
+                if (!level.isInWorldBounds(cursor)) return LocalWind.Cell.UNKNOWN;
+                var chunk = level.getChunkSource().getChunkNow(cursor.getX()>>4,cursor.getZ()>>4);
+                if (chunk==null) return LocalWind.Cell.UNKNOWN;
+                var state = chunk.getBlockState(cursor);
+                return state.isCollisionShapeFullBlock(level,cursor) || !state.getFluidState().isEmpty()
+                        ? LocalWind.Cell.BLOCKED : LocalWind.Cell.OPEN;
+            });
+            return new Atmosphere(air.tick(),air.kelvin(),air.pressurePa(),air.relativeHumidity(),
+                    flow.east(),flow.up(),flow.south());
+        });
+    }
+
+    /** Current humidity and recent pressure history, not a forecast of vanilla rain. */
+    public static Optional<CloudSignal> cloudSignal(ServerLevel level, BlockPos pos) {
+        return sample(level,pos).map(air -> CloudSignal.sample(grids.get(level),
+                pos.getX(),pos.getZ(),air.tick(),air.relativeHumidity()));
+    }
+
     /** For consumers that exclude seasonal effects while retaining daylight and precipitation. */
     public static Optional<Atmosphere> sampleWithoutSeasons(ServerLevel level, BlockPos pos) {
         return sample(level, pos, false);

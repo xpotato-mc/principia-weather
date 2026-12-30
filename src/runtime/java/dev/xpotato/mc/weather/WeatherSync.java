@@ -50,7 +50,7 @@ final class WeatherSync {
                 || player.connection == null || player.connection.getConnection().channel() == null
                 || !NetworkRegistry.hasChannel(player.connection,Local.ID.id())) return;
         var level = player.serverLevel();
-        var air = WeatherMod.sample(level,player.blockPosition()).orElse(null);
+        var air = WeatherMod.sampleLocal(level,player.blockPosition()).orElse(null);
         int day = player.tickCount % 20 == 0 ? WeatherMod.calendar(level).map(WorldCalendar::dayOfYear).orElse(0) : 0;
         PacketDistributor.sendToPlayer(player,new Local(
             air == null ? 0 : (float)air.eastMps(), air == null ? 0 : (float)air.southMps(),

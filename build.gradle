@@ -1,6 +1,6 @@
 plugins { id 'java-library' }
 group='dev.xpotato.mc'
-version='0.1.5-dev.2'
+version='0.1.5-dev.3'
 java.toolchain.languageVersion=JavaLanguageVersion.of(21)
 sourceSets {
     contract {
@@ -49,3 +49,10 @@ tasks.register('moistureTest', JavaExec) {
     mainClass='dev.xpotato.mc.weather.MoistureTest'
 }
 check.dependsOn moistureTest
+
+tasks.register('localTest', JavaExec) {
+    dependsOn contractClasses
+    classpath=sourceSets.contract.runtimeClasspath
+    mainClass='dev.xpotato.mc.weather.LocalTest'
+}
+check.dependsOn localTest

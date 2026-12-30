@@ -46,7 +46,15 @@ final class InstrumentItem extends Item {
             return Component.translatable(KEY + "date", date.year(), season, date.dayOfSeason());
         }
 
-        var air = WeatherMod.sample(level, player.blockPosition()).orElse(null);
+        var pos = player.blockPosition();
+        if (kind == Kind.ANEMOMETER && player.isShiftKeyDown()) {
+            var cloud = WeatherMod.cloudSignal(level,pos).orElse(null);
+            if (cloud == null) return Component.translatable(KEY + "no_air");
+            return Component.translatable(KEY + (cloud.persistent() ? "cloud_sustained" : "cloud"),
+                    InstrumentScale.percent(cloud.potential()));
+        }
+        var air = (kind == Kind.ANEMOMETER ? WeatherMod.sampleLocal(level,pos)
+                : WeatherMod.sample(level,pos)).orElse(null);
         if (air == null) return Component.translatable(KEY + "no_air");
         if (kind == Kind.THERMO_HYGROMETER) {
             if (player.isShiftKeyDown()) {

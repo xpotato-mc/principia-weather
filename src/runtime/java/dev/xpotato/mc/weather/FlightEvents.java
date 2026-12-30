@@ -22,15 +22,10 @@ final class FlightEvents {
         var v=e.getDeltaMovement();
         if (v.lengthSqr()<1e-7) return;
         var pos=e.blockPosition();
-        var air=WeatherMod.sample(level,pos).orElse(null);
+        var air=WeatherMod.sampleLocal(level,pos).orElse(null);
         if (air==null) return;
         double x=air.eastMps(), z=air.southMps(), speed=Math.hypot(x,z);
         if (speed<.1) return;
-        for(int i=1;i<=6;i++){
-            var p=pos.offset((int)Math.round(-i*x/speed),0,(int)Math.round(-i*z/speed));
-            var chunk=level.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4);
-            if(chunk==null || chunk.getBlockState(p).isSolidRender(level,p)) return;
-        }
         var d=Flight.impulse(v.x,v.y,v.z,x,z,drag);
         e.setDeltaMovement(v.add(d.x(),0,d.z()));
     }

@@ -2,12 +2,12 @@
   "item.principia_weather.thermo_hygrometer": "温湿度計",
   "item.principia_weather.thermo_hygrometer.hint": "使用すると現在地の外気温と相対湿度を表示。しゃがんで使用すると露点と水蒸気分圧を表示",
   "item.principia_weather.anemometer": "風向風速計",
-  "item.principia_weather.anemometer.hint": "使用すると屋外の風向と風速を表示",
+  "item.principia_weather.anemometer.hint": "使用で局所風、しゃがんで使用すると雲の発達指数を表示",
   "item.principia_weather.calendar": "暦",
   "item.principia_weather.calendar.hint": "使用すると地上世界の年・季節・日付を表示",
   "reading.principia_weather.date": "地上暦  %s年目  %s %s日",
   "reading.principia_weather.climate": "外気温 %s °C  相対湿度 %s%%",
-  "reading.principia_weather.wind": "屋外  %sの風 %s m/s",
+  "reading.principia_weather.wind": "局所風  %sの風 %s m/s",
   "reading.principia_weather.calm": "屋外  ほぼ無風（0.1 m/s 未満）",
   "reading.principia_weather.no_air": "ここでは外気を測定できません",
   "reading.principia_weather.no_date": "地上暦を取得できません",
@@ -23,5 +23,7 @@
   "reading.principia_weather.season.summer": "夏",
   "reading.principia_weather.season.autumn": "秋",
   "reading.principia_weather.season.winter": "冬",
-  "reading.principia_weather.moisture": "露点 %s °C  水蒸気分圧 %s Pa"
+  "reading.principia_weather.moisture": "露点 %s °C  水蒸気分圧 %s Pa",
+  "reading.principia_weather.cloud": "雲の発達指数 %s / 100",
+  "reading.principia_weather.cloud_sustained": "雲の発達指数 %s / 100（気圧条件が持続）"
 }
