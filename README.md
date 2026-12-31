@@ -8,7 +8,11 @@
 
 Weather は通常の気象と季節を扱います。台風などの災害の発生・進路・被害判定は別の災害MODの担当です。現在の降水はバニラに従います。
 
-## 導入
+## 互換性修正版 0.1.7-dev.1
+
+[開発版](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.7-dev.1) は Core 0.1.13 以上 0.2.0 未満を受け付けます。Core 0.1.14-dev.2 には Material Lib 0.3.0-dev.2 を組み合わせてください。気象処理は 0.1.6 と同じです。
+
+## 正式版の導入
 
 Java 21 と Minecraft 1.21.1 を使用します。NeoForge 21.1.268 または Fabric Loader 0.16.14 と Fabric API 0.116.5+1.21.1 を用意し、サーバーとクライアントに同じローダー・同じ版を入れてください。
 

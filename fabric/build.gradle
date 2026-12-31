@@ -11,7 +11,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 jar { from '../LICENSE' }
 tasks.withType(Jar).configureEach { preserveFileTimestamps=false; reproducibleFileOrder=true }
 base.archivesName='principia-weather-fabric-1.21.1'
-version='0.1.6'
+version='0.1.7-dev.1'
 sourceSets.main.java.srcDir '../src/main/java'
 def shared=tasks.register('shared',Sync) {
  from('../src/runtime/java') { include '**/InstrumentItem.java','**/VaneModel.java' }
