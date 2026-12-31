@@ -1,10 +1,10 @@
 # Principia: Weather
 
-[![Release](https://img.shields.io/badge/Prerelease-0.1.6--dev.2-268555)](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.6-dev.2) ![Minecraft Java](https://img.shields.io/badge/Minecraft_Java-1.21.1-507C3C) ![Fabric](https://img.shields.io/badge/Fabric-0.16.14-777777) ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.268-C65620) [![License](https://img.shields.io/badge/License-Modpack_exception-555)](LICENSE)
+[![Release](https://img.shields.io/badge/Release-0.1.6-268555)](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.6) ![Minecraft Java](https://img.shields.io/badge/Minecraft_Java-1.21.1-507C3C) ![Fabric](https://img.shields.io/badge/Fabric-0.16.14-777777) ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.268-C65620) [![License](https://img.shields.io/badge/License-Modpack_exception-555)](LICENSE)
 
 地域ごとの気温・湿度・風を計器で測り、地上世界の暦で季節を確認できます。風は飛んでいる矢や雪玉の軌道にも影響します。
 
-**[配布JARとリリースノート](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.6-dev.2)**
+**[配布JARとリリースノート](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.6)**
 
 Weather は通常の気象と季節を扱います。台風などの災害の発生・進路・被害判定は別の災害MODの担当です。現在の降水はバニラに従います。
 
@@ -12,13 +12,13 @@ Weather は通常の気象と季節を扱います。台風などの災害の発
 
 Java 21 と Minecraft 1.21.1 を使用します。NeoForge 21.1.268 または Fabric Loader 0.16.14 と Fabric API 0.116.5+1.21.1 を用意し、サーバーとクライアントに同じローダー・同じ版を入れてください。
 
-- [Material Lib 0.2.0-dev.2](https://github.com/xpotato-mc/material-lib/releases/tag/v0.2.0-dev.2)
-- [Core 0.1.13-dev.2](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.13-dev.2)
-- [Weather 0.1.6-dev.2](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.6-dev.2)
+- [Material Lib 0.2.0](https://github.com/xpotato-mc/material-lib/releases/tag/v0.2.0)
+- [Core 0.1.13](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.13)
+- [Weather 0.1.6](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.6)
 
 Fabric では config/principia-weather.properties の seasonalAmplitudeC に 0〜20 を指定し、再起動してください。
 
-NeoForge で環境音や吊り看板の揺れを風に連動させるには、クライアントだけに [Ambience 0.2.0](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.0) を追加します。鎖、ランタン、草木の描画には Iris と [Vesper 0.3.3](https://github.com/xpotato-mc/vesper-shaders/releases/tag/v0.3.3) も必要です。
+NeoForge で環境音や吊り看板の揺れを風に連動させるには、クライアントだけに [Ambience 0.2.1](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1) を追加します。鎖、ランタン、草木の描画には Iris と [Vesper 0.3.3](https://github.com/xpotato-mc/vesper-shaders/releases/tag/v0.3.3) も必要です。
 
 ## 置いて風を読む（[0.1.5-dev.6](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.5-dev.6)）
 
@@ -34,7 +34,7 @@ NeoForge で環境音や吊り看板の揺れを風に連動させるには、�
 
 ### 遠くの雨雲と音
 
-[Ambience 0.2.1-dev.7](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1-dev.7) のNeoForge版をクライアントに追加すると、屋外で雨域の接近に合わせて遠い雨音と風音が聞こえます。Iris と [Vesper 0.3.6-dev.5](https://github.com/xpotato-mc/vesper-shaders/releases/tag/v0.3.6-dev.5) の雲を有効にすると、該当方角に厚い雲や遠方の降水の幕が現れ、水面にも映ります。
+[Ambience 0.2.1](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1) のNeoForge版をクライアントに追加すると、屋外で雨域の接近に合わせて遠い雨音と風音が聞こえます。Iris と [Vesper 0.3.6](https://github.com/xpotato-mc/vesper-shaders/releases/tag/v0.3.6) の雲を有効にすると、該当方角に厚い雲や遠方の降水の幕が現れ、水面にも映ります。
 
 地上世界で20 tickごとにプレイヤーから約160 mの8方位を計算します。現地の気圧場と観測者側の湿度を使い、遠方のチャンクは読み込みません。遠くの地形やバイオーム、上空の実測値は反映しません。接近はモデルの推定で、足元の降水・積雪・農地・消火はバニラのままです。
 
@@ -52,7 +52,7 @@ NeoForge で環境音や吊り看板の揺れを風に連動させるには、�
 
 ## 移動する雲域と短時間の見通し（[0.1.5-dev.4](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.5-dev.4)）
 
-Core 0.1.12 と組み合わせ、サーバーとクライアントの両方で Weather を開発版に入れ替えます。風向風速計を持ってしゃがみながら空中を右クリックすると、雲の発達指数と地域モデルの現在・1,200 tick先（20 TPSで1分後）の状態を表示します。通常の右クリックは局所風です。
+風向風速計を持ってしゃがみながら空中を右クリックすると、雲の発達指数と地域モデルの現在・1,200 tick先（20 TPSで1分後）の状態を表示します。通常の右クリックは局所風です。
 
 - 広い雲域と細かい雲域を気圧場と同じ速度で動かし、湿度と気圧の推移から雲量を推定します。雲量と降水強度は0～1で連続的に変わります。現在と300・600 tick前の雲量を調べ、厚い雲が続くと降水強度が上がります。降水のないバイオームでは強度は0です。
 - 表示は晴れ・曇り・小雨・本降りの4段階です。基準気温が0 ℃以下では小雪・雪と表示します。短時間の見通しでは現在地の気温・湿度を固定し、雲域と気圧場を進めます。台風などの災害は含みません。
@@ -61,7 +61,7 @@ Core 0.1.12 と組み合わせ、サーバーとクライアントの両方で W
 
 ## 局所風と雲の発達指数（[0.1.5-dev.3](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.5-dev.3)）
 
-サーバーとクライアントの両方で、Core 0.1.12 と組み合わせて Weather を開発版に入れ替えてください。
+サーバーとクライアントで同じ版を使用します。
 
 - 風向風速計を通常使用すると、観測地点の水平風を表示します。風上6マスを調べ、全面に衝突判定のある壁や水、未読込の領域で風を止めます。壁を取り除くと次の照会で更新されます。
 - 風下4マス以内の障害物で減速し、開いた側面や上端へ風の一部を逃がします。両側に壁が続く通路で最大15 %、風上が落ち込んだ段差の上で最大10 %増速します。両方の効果は重ねません。いずれもゲーム用の近似です。
@@ -99,7 +99,7 @@ Core 0.1.12 と組み合わせ、サーバーとクライアントの両方で W
 
 ### 季節による外気温の変化（[0.1.5-dev.2](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.5-dev.2)）
 
-Core 0.1.12 と開発版の Weather をサーバーとクライアントの両方に入れます。0.1.4 とは入れ替えてください。初回起動後にワールドを閉じ、サーバー側の `config/principia-weather-server.toml` で `seasonalAmplitudeC = 8.0` と設定して再起動します。ワールド別に指定する場合は、そのワールドの `serverconfig` に同名のファイルを置きます。
+NeoForge では、初回起動後にワールドを閉じ、サーバー側の `config/principia-weather-server.toml` で `seasonalAmplitudeC = 8.0` と設定して再起動します。ワールド別に指定する場合は、そのワールドの `serverconfig` に同名のファイルを置きます。
 
 初期値は 0.0（無効）。0～20 °C の範囲で年間の振幅を指定します。8.0 の場合、春・秋の13日目の朝は補正ゼロ、夏の13日目の朝は +8 °C、冬は −8 °C です。96日周期の正弦波で時刻に応じて連続的に変化します。全バイオーム共通で、補正後の気温は従来の −40～50 °C に収めます。雨雪の種類、気圧、風の計算は変わりません。
 
@@ -116,7 +116,7 @@ Core 0.1.12 と開発版の Weather をサーバーとクライアントの両�
 
 ## 開発
 
-Java 21 で `./gradlew clean check weatherSources` を実行する。ここで作る ZIP は連携用ソース。ゲーム用 JAR と GameTest は [Core](https://github.com/xpotato-mc/principia-core) 側で `./gradlew -PweatherDir=../principia-weather -Pweather_version=0.1.5-dev.6 :weather:build :neoforge:runGameTestServer` を実行する。通常の Core ビルドはハッシュ固定版を使用する。
+Java 21 で `./gradlew clean check weatherSources` を実行する。ここで作る ZIP は連携用ソース。ゲーム用 JAR と GameTest は [Core](https://github.com/xpotato-mc/principia-core) 側で `./gradlew -PweatherDir=../principia-weather -Pweather_version=0.1.6 :weather:build :neoforge:runGameTestServer` を実行する。通常の Core ビルドはハッシュ固定版を使用する。
 
 ### クライアント向け気象イベント
 
@@ -134,12 +134,12 @@ NeoForge のゲームイベントバスで `dev.xpotato.mc.weather.LocalWeatherE
 
 ## 両ローダーのビルド
 
-Core v0.1.13-dev.2 を隣の core ディレクトリに取得します。Weather のルートで実行します。
+Core v0.1.13 を隣の core ディレクトリに取得します。Weather のルートで実行します。
 
 ```bash
 ./gradlew check
 ../core/gradlew -p ../core -PweatherDir="$PWD" :weather:build
 ../core/gradlew -p ../core/fabric build
 ./gradlew -p fabric build
-python3 tools/check_jar.py --tag v0.1.6-dev.2 ../core/weather/build/libs/*dev.2.jar fabric/build/libs/principia-weather-*.jar
+python3 tools/check_jar.py --tag v0.1.6 ../core/weather/build/libs/principia-weather-*.jar fabric/build/libs/principia-weather-*.jar
 ```

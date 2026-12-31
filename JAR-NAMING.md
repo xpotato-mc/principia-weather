@@ -21,10 +21,10 @@ Python 3.11 以上を使用します。今回配布するJARだけを空のデ�
 
 ```bash
 python3 tools/test_jar.py
-python3 tools/check_jar.py --tag v0.1.4 staging/*.jar
+python3 tools/check_jar.py --tag v0.1.6 staging/*.jar
 ```
 
-PowerShell では `$files = (Get-ChildItem staging/*.jar).FullName` の後に `python tools/check_jar.py --tag v0.1.4 @files` を実行します。エラーが出た場合は公開前にビルド設定を修正してください。
+PowerShell では `$files = (Get-ChildItem staging/*.jar).FullName` の後に `python tools/check_jar.py --tag v0.1.6 @files` を実行します。エラーが出た場合は公開前にビルド設定を修正してください。
 
 検査はファイル名、内部のローダー別メタデータ、MOD ID、版、タグ、必要なJARの過不足を照合します。単体ビルドの検査にはタグを省いて `--loader fabric` または `--loader neoforge` を指定できます。
 

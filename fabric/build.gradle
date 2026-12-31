@@ -5,13 +5,13 @@ dependencies {
  mappings loom.officialMojangMappings()
  modImplementation "net.fabricmc:fabric-loader:0.16.14"
  modImplementation "net.fabricmc.fabric-api:fabric-api:0.116.5+1.21.1"
- modImplementation files(providers.gradleProperty("coreJar").getOrElse("../../core/fabric/build/libs/principia-core-fabric-1.21.1-0.1.13-dev.2.jar"))
+ modImplementation files(providers.gradleProperty("coreJar").getOrElse("../../core/fabric/build/libs/principia-core-fabric-1.21.1-0.1.13.jar"))
 }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 jar { from '../LICENSE' }
 tasks.withType(Jar).configureEach { preserveFileTimestamps=false; reproducibleFileOrder=true }
 base.archivesName='principia-weather-fabric-1.21.1'
-version='0.1.6-dev.2'
+version='0.1.6'
 sourceSets.main.java.srcDir '../src/main/java'
 def shared=tasks.register('shared',Sync) {
  from('../src/runtime/java') { include '**/InstrumentItem.java','**/VaneModel.java' }
