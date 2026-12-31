@@ -13,7 +13,7 @@ vesper-pacing-neoforge-1.21.1-0.1.0.jar
 - ローダーは `fabric` または `neoforge`。現行の対象は Minecraft Java 1.21.1 です。
 - MOD版は `X.Y.Z`。開発版では `-dev.N`、`-alpha.N`、`-beta.N`、`-rc.N` のいずれかを付けます。N は1以上、数値の先頭に余分なゼロを付けません。
 - タグは Principia で `v{version}`、Vesper Pacing で `pacing-v{version}`。JAR名と内部の版には v を付けません。
-- Core と Weather は NeoForge 各1本、Insight・Ambience・Pacing は Fabric と NeoForge 各1本を同じ版で配布します。
+- 開発版を含むすべてのリリースで、各MODは自身のリポジトリに同じ版の Fabric と NeoForge を各1本だけ配布します。他MODはリンクで案内します。
 
 ## 公開前の確認
 

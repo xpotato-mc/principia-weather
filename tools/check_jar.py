@@ -13,7 +13,7 @@ META = {"fabric": "fabric.mod.json", "neoforge": "META-INF/neoforge.mods.toml"}
 
 
 def loaders(product):
-    return set(META) if product in {"principia-insight", "principia-ambience", "vesper-pacing"} else {"neoforge"}
+    return set(META) if product in {"principia-core", "principia-weather", "principia-insight", "principia-ambience", "vesper-pacing"} else {"neoforge"}
 
 
 def validate(paths, product=PRODUCT, tag=None, loader=None):
@@ -27,6 +27,13 @@ def validate(paths, product=PRODUCT, tag=None, loader=None):
     mod_id = "xpotato_core" if product == "principia-core" else product.replace("-", "_")
     for path in paths:
         with zipfile.ZipFile(path) as jar:
+            forbidden = ("dev/xpotato/mc/materials/",)
+            if product == "principia-core":
+                forbidden += ("dev/xpotato/mc/weather/",)
+            elif product == "principia-weather":
+                forbidden += ("dev/xpotato/mc/domain/", "dev/xpotato/mc/neoforge/")
+            if any(n.endswith(".class") and n.startswith(forbidden) for n in jar.namelist()):
+                raise ValueError(f"{path}: another MOD is bundled")
             matches = [key for name in jar.namelist() for key, meta in META.items() if name == meta]
             if len(matches) != 1:
                 raise ValueError(f"{path}: expected one loader descriptor")

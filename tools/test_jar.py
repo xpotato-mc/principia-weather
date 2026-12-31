@@ -30,8 +30,12 @@ class JarTest(unittest.TestCase):
     def test_release(self):
         neo, fabric = self.make("neoforge"), self.make("fabric")
         validate([neo, fabric], "vesper-pacing", "pacing-v1.0.0")
-        validate([self.make("neoforge", product="principia-core", mod_id="xpotato_core")],
-                 "principia-core", "v1.0.0")
+        for product, mod_id in (("principia-core","xpotato_core"),("principia-weather","principia_weather")):
+            pair = [self.make(loader, "1.0.0-dev.1", product, mod_id) for loader in ("neoforge","fabric")]
+            validate(pair, product, "v1.0.0-dev.1")
+            for bad in (pair[:1], pair[1:], pair+[neo]):
+                with self.assertRaises(ValueError):
+                    validate(bad, product, "v1.0.0-dev.1")
         for files, tag in (([neo], "pacing-v1.0.0"), ([neo, fabric], "v1.0.0"),
                            ([neo, fabric], "pacing-v1.0.1"), ([neo, neo, fabric], None),
                            ([neo, self.make("fabric", "1.0.1")], None)):

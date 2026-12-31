@@ -1,22 +1,28 @@
 # Principia: Weather
 
-[![Release](https://img.shields.io/badge/Release-0.1.4-268555)](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.4) ![Minecraft Java](https://img.shields.io/badge/Minecraft_Java-1.21.1-507C3C) ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.268-C65620) [![License](https://img.shields.io/badge/License-Modpack_exception-555)](LICENSE)
+[![Release](https://img.shields.io/badge/Prerelease-0.1.6--dev.2-268555)](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.6-dev.2) ![Minecraft Java](https://img.shields.io/badge/Minecraft_Java-1.21.1-507C3C) ![Fabric](https://img.shields.io/badge/Fabric-0.16.14-777777) ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.268-C65620) [![License](https://img.shields.io/badge/License-Modpack_exception-555)](LICENSE)
 
 地域ごとの気温・湿度・風を計器で測り、地上世界の暦で季節を確認できます。風は飛んでいる矢や雪玉の軌道にも影響します。
 
-**[配布JARとリリースノート](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.4)**
+**[配布JARとリリースノート](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.6-dev.2)**
 
 Weather は通常の気象と季節を扱います。台風などの災害の発生・進路・被害判定は別の災害MODの担当です。現在の降水はバニラに従います。
 
 ## 導入
 
-Java 21、Minecraft Java Edition 1.21.1、NeoForge 21.1.268 を使用します。サーバーとクライアント双方の `mods` に [Core 0.1.12](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.12) と `principia-weather-neoforge-1.21.1-0.1.4.jar` を入れてください。
+Java 21 と Minecraft 1.21.1 を使用します。NeoForge 21.1.268 または Fabric Loader 0.16.14 と Fabric API 0.116.5+1.21.1 を用意し、サーバーとクライアントに同じローダー・同じ版を入れてください。
 
-環境音や吊り看板の揺れを風に連動させるには、クライアントだけに [Ambience 0.2.0](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.0) を追加します。鎖、ランタン、草木の描画には Iris と [Vesper 0.3.3](https://github.com/xpotato-mc/vesper-shaders/releases/tag/v0.3.3) も必要です。
+- [Material Lib 0.2.0-dev.2](https://github.com/xpotato-mc/material-lib/releases/tag/v0.2.0-dev.2)
+- [Core 0.1.13-dev.2](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.13-dev.2)
+- [Weather 0.1.6-dev.2](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.6-dev.2)
+
+Fabric では config/principia-weather.properties の seasonalAmplitudeC に 0〜20 を指定し、再起動してください。
+
+NeoForge で環境音や吊り看板の揺れを風に連動させるには、クライアントだけに [Ambience 0.2.0](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.0) を追加します。鎖、ランタン、草木の描画には Iris と [Vesper 0.3.3](https://github.com/xpotato-mc/vesper-shaders/releases/tag/v0.3.3) も必要です。
 
 ## 置いて風を読む（[0.1.5-dev.6](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.5-dev.6)）
 
-Core 0.1.12 と開発版 Weather をサーバー・クライアント双方に入れます。次の風具は持ち物の2×2枠で作れます。材料は各1個、並べ方は自由です。地面やフェンスの上に置けます。
+次の風具は持ち物の2×2枠で作れます。材料は各1個、並べ方は自由です。地面やフェンスの上に置けます。
 
 | 風具 | 材料 | 読み方 |
 |---|---|---|
@@ -125,3 +131,15 @@ NeoForge のゲームイベントバスで `dev.xpotato.mc.weather.LocalWeatherE
 ## 配布用JARの検査
 
 [命名規則と公開前の検査手順](JAR-NAMING.md)を参照してください。
+
+## 両ローダーのビルド
+
+Core v0.1.13-dev.2 を隣の core ディレクトリに取得します。Weather のルートで実行します。
+
+```bash
+./gradlew check
+../core/gradlew -p ../core -PweatherDir="$PWD" :weather:build
+../core/gradlew -p ../core/fabric build
+./gradlew -p fabric build
+python3 tools/check_jar.py --tag v0.1.6-dev.2 ../core/weather/build/libs/*dev.2.jar fabric/build/libs/principia-weather-*.jar
+```
